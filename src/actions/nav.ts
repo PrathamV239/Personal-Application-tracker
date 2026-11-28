@@ -4,9 +4,11 @@ import { db } from "@/db";
 import { entries, channels } from "@/db/schema";
 import { todayIST } from "@/lib/date";
 import { eq, and, sql, lte } from "drizzle-orm";
+import { getSession } from "@/lib/auth";
 
 export async function getOpenFollowupCount(): Promise<number> {
   try {
+    if (!(await getSession())) return 0;
     const today = todayIST();
     const [openDue] = await db
       .select({ count: sql<number>`count(*)::int` })

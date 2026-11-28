@@ -255,7 +255,8 @@ export function FollowupsPageClient({ initialData }: FollowupsPageClientProps) {
           </div>
         </div>
 
-        {/* Dev test button */}
+        {/* Dev test button (hidden in production) */}
+        {process.env.NODE_ENV !== "production" && (
         <button
           onClick={handleSimulateDue}
           disabled={simulating}
@@ -265,6 +266,7 @@ export function FollowupsPageClient({ initialData }: FollowupsPageClientProps) {
           <FlaskConical className="h-4 w-4 text-amber-500" />
           <span>{simulating ? "Simulating..." : "Test Due Today"}</span>
         </button>
+        )}
       </div>
 
       {simMessage && (
@@ -366,8 +368,9 @@ export function FollowupsPageClient({ initialData }: FollowupsPageClientProps) {
             {(todayFilter === "all" || todayFilter === "todo") &&
               openItems.map((item) => {
                 const daysSinceSent = diffDaysIST(item.appliedOn, initialData.today);
-                const isOverdue = item.followUpDue < initialData.today;
-                const overdueDays = isOverdue ? diffDaysIST(item.followUpDue, initialData.today) : 0;
+                const dueDate = item.followUpDue ?? initialData.today;
+                const isOverdue = dueDate < initialData.today;
+                const overdueDays = isOverdue ? diffDaysIST(dueDate, initialData.today) : 0;
                 const isActing = actingId === item.id;
                 const round = item.followUpsDone + 1;
                 const contactsText = item.contact || "";
@@ -483,7 +486,7 @@ export function FollowupsPageClient({ initialData }: FollowupsPageClientProps) {
                       <div className="flex items-center gap-1 pl-1">
                         <input
                           type="date"
-                          value={rescheduleDates[item.id] || item.followUpDue}
+                          value={rescheduleDates[item.id] || dueDate}
                           min={initialData.today}
                           onChange={(e) =>
                             setRescheduleDates((prev) => ({
@@ -494,7 +497,7 @@ export function FollowupsPageClient({ initialData }: FollowupsPageClientProps) {
                           className="rounded-md border border-input bg-background py-1.5 px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                         />
                         {rescheduleDates[item.id] &&
-                          rescheduleDates[item.id] !== item.followUpDue && (
+                          rescheduleDates[item.id] !== dueDate && (
                             <button
                               onClick={() => handleReschedule(item.id)}
                               disabled={reschedulingId === item.id}

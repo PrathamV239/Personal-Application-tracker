@@ -370,6 +370,9 @@ export async function rescheduleFollowup({
  * Moves an entry's follow-up due date to today so you don't have to wait 3 days to test follow-ups!
  */
 export async function fastForwardFollowupToToday(entryId?: string) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("This test helper is disabled in production.");
+  }
   await requireAuth();
 
   const today = todayIST();

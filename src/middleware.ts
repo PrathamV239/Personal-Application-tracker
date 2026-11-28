@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET || "default_insecure_secret_for_dev_min_32_chars";
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    // Fail closed in production: never sign sessions with a guessable key.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("SESSION_SECRET must be set to at least 32 characters in production");
+    }
+    return new TextEncoder().encode(secret || "dev-only-secret-never-used-in-production-0000");
+  }
   return new TextEncoder().encode(secret);
 }
 

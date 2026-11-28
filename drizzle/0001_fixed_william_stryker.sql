@@ -1,0 +1,1 @@
+ALTER TABLE "channels" ADD COLUMN "show_found_via" boolean DEFAULT false NOT NULL;

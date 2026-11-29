@@ -142,28 +142,8 @@ async function seed() {
       await db.insert(schema.channels).values(ch);
       console.log(`+ Inserted channel: ${ch.name}`);
     } else {
-      // Update flags idempotently
-      await db
-        .update(schema.channels)
-        .set({
-          card: ch.card,
-          name: ch.name,
-          mode: ch.mode,
-          needsCompany: ch.needsCompany,
-          needsRole: ch.needsRole,
-          showContact: ch.showContact,
-          showJd: ch.showJd,
-          showFoundVia: ch.showFoundVia,
-          hasFollowup: ch.hasFollowup,
-          followupFirstDays: ch.followupFirstDays,
-          followupGapDays: ch.followupGapDays,
-          followupMax: ch.followupMax,
-          countsAsApplication: ch.countsAsApplication,
-          sort: ch.sort,
-          active: ch.active,
-        })
-        .where(eq(schema.channels.key, ch.key));
-      console.log(`~ Updated channel: ${ch.name} (active: ${ch.active}, showFoundVia: ${ch.showFoundVia})`);
+      // Existing channels are never modified, so edits made in Settings are kept.
+      console.log(`= Kept existing channel: ${ch.name}`);
     }
   }
 
@@ -207,7 +187,12 @@ async function seed() {
     { name: "Reddit jobs checked", sort: 5 },
   ];
 
-  for (const item of checklistData) {
+  // Only seed routines and searches on the very first run, so renamed or
+  // deleted routines from Settings are not brought back.
+  const firstRunChecklist =
+    (await db.select().from(schema.checklistItems).limit(1)).length === 0;
+
+  for (const item of firstRunChecklist ? checklistData : []) {
     const existing = await db
       .select()
       .from(schema.checklistItems)
@@ -226,7 +211,7 @@ async function seed() {
     .where(eq(schema.checklistItems.name, "Google boolean search done"))
     .limit(1);
 
-  if (googleItem.length > 0) {
+  if (firstRunChecklist && googleItem.length > 0) {
     const existingSearch = await db
       .select()
       .from(schema.savedSearches)
